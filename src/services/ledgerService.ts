@@ -58,7 +58,8 @@ function assertDateISO(dateStr: string): string {
 
 export function subscribeSales(
   uid: string,
-  onData: (items: Sale[]) => void
+  onData: (items: Sale[]) => void,
+  onError?: (err: Error) => void
 ): () => void {
   const path = 'sales';
   const q = query(collection(db, path), where('ownerId', '==', uid), limit(250));
@@ -73,14 +74,23 @@ export function subscribeSales(
       onData(rows);
     },
     (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        if (onError && wrapped instanceof Error) {
+          onError(wrapped);
+        } else {
+          throw wrapped;
+        }
+      }
     }
   );
 }
 
 export function subscribeFiados(
   uid: string,
-  onData: (items: FiadoEntry[]) => void
+  onData: (items: FiadoEntry[]) => void,
+  onError?: (err: Error) => void
 ): () => void {
   const path = 'fiados';
   const q = query(collection(db, path), where('ownerId', '==', uid), limit(250));
@@ -98,14 +108,23 @@ export function subscribeFiados(
       onData(rows);
     },
     (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        if (onError && wrapped instanceof Error) {
+          onError(wrapped);
+        } else {
+          throw wrapped;
+        }
+      }
     }
   );
 }
 
 export function subscribeExpenses(
   uid: string,
-  onData: (items: ExpenseEntry[]) => void
+  onData: (items: ExpenseEntry[]) => void,
+  onError?: (err: Error) => void
 ): () => void {
   const path = 'expenses';
   const q = query(collection(db, path), where('ownerId', '==', uid), limit(250));
@@ -120,14 +139,23 @@ export function subscribeExpenses(
       onData(rows);
     },
     (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        if (onError && wrapped instanceof Error) {
+          onError(wrapped);
+        } else {
+          throw wrapped;
+        }
+      }
     }
   );
 }
 
 export function subscribeProducts(
   uid: string,
-  onData: (items: Product[]) => void
+  onData: (items: Product[]) => void,
+  onError?: (err: Error) => void
 ): () => void {
   const path = 'products';
   const q = query(collection(db, path), where('ownerId', '==', uid), limit(250));
@@ -142,7 +170,15 @@ export function subscribeProducts(
       onData(rows);
     },
     (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        if (onError && wrapped instanceof Error) {
+          onError(wrapped);
+        } else {
+          throw wrapped;
+        }
+      }
     }
   );
 }

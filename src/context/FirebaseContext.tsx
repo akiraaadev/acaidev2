@@ -28,40 +28,47 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser);
-      setProfileReady(false);
-      setAuthReady(true);
-
-      if (nextUser) {
-        const userRef = doc(db, 'users', nextUser.uid);
-        try {
-          const snap = await getDoc(userRef);
-          if (!snap.exists()) {
-            await setDoc(userRef, {
-              uid: nextUser.uid,
-              displayName: (nextUser.displayName || 'Empreendedor').slice(0, 120),
-              email: (nextUser.email || 'conta@usuario.com').slice(0, 160),
-              createdAt: serverTimestamp(),
-              updatedAt: serverTimestamp(),
-            });
-          }
-          setProfileReady(true);
-        } catch (error) {
-          try {
-            handleFirestoreError(error, OperationType.WRITE, `users/${nextUser.uid}`);
-          } catch (wrapped) {
-            setAuthError(
-              wrapped instanceof Error
-                ? wrapped.message
-                : 'Erro ao inicializar perfil do usuário.'
-            );
-          }
-        }
-      } else {
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      async (nextUser) => {
+        setUser(nextUser);
         setProfileReady(false);
+        setAuthReady(true);
+
+        if (nextUser) {
+          const userRef = doc(db, 'users', nextUser.uid);
+          try {
+            const snap = await getDoc(userRef);
+            if (!snap.exists()) {
+              await setDoc(userRef, {
+                uid: nextUser.uid,
+                displayName: (nextUser.displayName || 'Empreendedor').slice(0, 120),
+                email: (nextUser.email || 'conta@usuario.com').slice(0, 160),
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+              });
+            }
+            setProfileReady(true);
+          } catch (error) {
+            try {
+              handleFirestoreError(error, OperationType.WRITE, `users/${nextUser.uid}`);
+            } catch (wrapped) {
+              setAuthError(
+                wrapped instanceof Error
+                  ? wrapped.message
+                  : 'Erro ao inicializar perfil do usuário.'
+              );
+            }
+          }
+        } else {
+          setProfileReady(false);
+        }
+      },
+      (error) => {
+        setAuthError(error?.message || 'Erro na autenticação.');
+        setAuthReady(true);
       }
-    });
+    );
 
     return unsubscribe;
   }, []);

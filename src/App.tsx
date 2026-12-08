@@ -63,6 +63,11 @@ function WorkspaceApp() {
   const [preselectedProduct, setPreselectedProduct] = useState<Product | null>(null);
   const [editingRecord, setEditingRecord] = useState<EditingRecord | null>(null);
   const [payingFiado, setPayingFiado] = useState<FiadoEntry | null>(null);
+  const [listenerError, setListenerError] = useState<Error | null>(null);
+
+  if (listenerError) {
+    throw listenerError;
+  }
 
   useEffect(() => {
     if (!authReady || !user || !profileReady) {
@@ -74,22 +79,38 @@ function WorkspaceApp() {
       return;
     }
 
-    const unsubProducts = subscribeProducts(user.uid, (rows) => {
-      setProducts(rows);
-      setDataLoaded((prev) => ({ ...prev, products: true }));
-    });
-    const unsubSales = subscribeSales(user.uid, (rows) => {
-      setSales(rows);
-      setDataLoaded((prev) => ({ ...prev, sales: true }));
-    });
-    const unsubFiados = subscribeFiados(user.uid, (rows) => {
-      setFiados(rows);
-      setDataLoaded((prev) => ({ ...prev, fiados: true }));
-    });
-    const unsubExpenses = subscribeExpenses(user.uid, (rows) => {
-      setExpenses(rows);
-      setDataLoaded((prev) => ({ ...prev, expenses: true }));
-    });
+    const unsubProducts = subscribeProducts(
+      user.uid,
+      (rows) => {
+        setProducts(rows);
+        setDataLoaded((prev) => ({ ...prev, products: true }));
+      },
+      setListenerError
+    );
+    const unsubSales = subscribeSales(
+      user.uid,
+      (rows) => {
+        setSales(rows);
+        setDataLoaded((prev) => ({ ...prev, sales: true }));
+      },
+      setListenerError
+    );
+    const unsubFiados = subscribeFiados(
+      user.uid,
+      (rows) => {
+        setFiados(rows);
+        setDataLoaded((prev) => ({ ...prev, fiados: true }));
+      },
+      setListenerError
+    );
+    const unsubExpenses = subscribeExpenses(
+      user.uid,
+      (rows) => {
+        setExpenses(rows);
+        setDataLoaded((prev) => ({ ...prev, expenses: true }));
+      },
+      setListenerError
+    );
 
     return () => {
       unsubProducts();
